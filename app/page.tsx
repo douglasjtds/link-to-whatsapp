@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { COUNTRIES, Country } from "../lib/countries";
+import { CountrySelect } from "./CountrySelect";
 
 function maskPhone(rawDigits: string): string {
-  // rawDigits are already stripped of non-digits, does NOT include the "55" prefix
-  const n = ("55" + rawDigits).slice(0, 13);
-
-  if (n.length <= 2) return n.length === 0 ? "" : "+55";
-  if (n.length <= 4) return `+55 (${n.slice(2)}`;
-  if (n.length <= 5) return `+55 (${n.slice(2, 4)}) ${n.slice(4)}`;
-  if (n.length <= 9) return `+55 (${n.slice(2, 4)}) ${n.slice(4, 5)} ${n.slice(5)}`;
-  return `+55 (${n.slice(2, 4)}) ${n.slice(4, 5)} ${n.slice(5, 9)}-${n.slice(9)}`;
+  const n = rawDigits.slice(0, 11);
+  if (n.length === 0) return "";
+  if (n.length <= 2) return `(${n}`;
+  if (n.length <= 3) return `(${n.slice(0, 2)}) ${n.slice(2)}`;
+  if (n.length <= 7) return `(${n.slice(0, 2)}) ${n.slice(2, 3)} ${n.slice(3)}`;
+  return `(${n.slice(0, 2)}) ${n.slice(2, 3)} ${n.slice(3, 7)}-${n.slice(7)}`;
 }
 
 function extractDigits(masked: string): string {
@@ -19,33 +19,34 @@ function extractDigits(masked: string): string {
 }
 
 export default function Home() {
+  const [selectedCountry, setSelectedCountry] = useState<Country>(COUNTRIES[0]);
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [link, setLink] = useState("");
+  const [showLink, setShowLink] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const digits = extractDigits(phone);
-  const isComplete = digits.length === 13;
+  const isComplete = digits.length === 11;
 
   function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value;
-    // Strip all non-digits, remove leading "55" prefix so maskPhone can re-add it
-    let rawDigits = raw.replace(/\D/g, "");
-    if (rawDigits.startsWith("55")) rawDigits = rawDigits.slice(2);
+    const rawDigits = e.target.value.replace(/\D/g, "").slice(0, 11);
     setPhone(maskPhone(rawDigits));
   }
 
   function handleGenerate() {
     const generated = message
-      ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
-      : `https://wa.me/${digits}`;
+      ? `https://wa.me/${selectedCountry.dial}${digits}?text=${encodeURIComponent(message)}`
+      : `https://wa.me/${selectedCountry.dial}${digits}`;
     setLink(generated);
+    setShowLink(true);
   }
 
   async function handleCopy() {
     await navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setShowLink(false), 4000);
   }
 
   return (
@@ -77,14 +78,24 @@ export default function Home() {
             >
               Número de telefone <span className="text-red-500">*</span>
             </label>
-            <input
-              id="phone"
-              type="tel"
-              placeholder="+55 (11) 9 9999-9999"
-              value={phone}
-              onChange={handlePhoneChange}
-              className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2.5 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-sm outline-none focus:ring-2 focus:ring-[#25D366] focus:border-transparent transition"
-            />
+            <div className="flex rounded-lg border border-zinc-300 dark:border-zinc-700 focus-within:ring-2 focus-within:ring-[#25D366] focus-within:border-transparent transition">
+              <CountrySelect
+                value={selectedCountry}
+                onChange={(country) => {
+                  setSelectedCountry(country);
+                  setPhone("");
+                  setLink("");
+                }}
+              />
+              <input
+                id="phone"
+                type="tel"
+                placeholder="(11) 9 9999-9999"
+                value={phone}
+                onChange={handlePhoneChange}
+                className="flex-1 bg-white dark:bg-zinc-800 px-3 py-2.5 text-zinc-900 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 text-sm outline-none rounded-r-lg"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -126,7 +137,7 @@ export default function Home() {
           </button>
         </div>
 
-        {link && (
+        {showLink && link && (
           <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
               Link gerado

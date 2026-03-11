@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev      # Start development server at http://localhost:3000
 npm run build    # Production build
+npm run start    # Serve the production build locally
 npm run lint     # Run ESLint
 ```
 
