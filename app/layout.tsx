@@ -13,8 +13,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Link para WhatsApp",
-  description: "Gere links diretos para conversas no WhatsApp com número e mensagem pré-preenchida.",
+  title: "Crie um link para o seu WhatsApp",
+  description:
+    "Gere links diretos para conversas no WhatsApp com número e mensagem pré-preenchida.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/manifest.json",
+  openGraph: {
+    title: "Crie um link para o seu WhatsApp",
+    description:
+      "Gere links diretos para conversas no WhatsApp com número e mensagem pré-preenchida.",
+    images: [{ url: "/logo.png", width: 512, height: 512 }],
+  },
 };
 
 export default function RootLayout({

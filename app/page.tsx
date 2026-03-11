@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 function maskPhone(rawDigits: string): string {
   // rawDigits are already stripped of non-digits, does NOT include the "55" prefix
@@ -51,9 +52,18 @@ export default function Home() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4">
       <main className="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 shadow-sm border border-zinc-200 dark:border-zinc-800 p-8 flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-            Link para WhatsApp
-          </h1>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt="WhatsApp"
+              width={40}
+              height={40}
+              className="rounded-lg"
+            />
+            <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+              Link para WhatsApp
+            </h1>
+          </div>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Gere um link direto para uma conversa no WhatsApp.
           </p>
