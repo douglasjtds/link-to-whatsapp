@@ -30,8 +30,11 @@ export default function Home() {
   const isComplete = digits.length === 11;
 
   function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const rawDigits = e.target.value.replace(/\D/g, "").slice(0, 11);
-    setPhone(maskPhone(rawDigits));
+    let rawDigits = e.target.value.replace(/\D/g, "");
+    if (rawDigits.startsWith(selectedCountry.dial)) {
+      rawDigits = rawDigits.slice(selectedCountry.dial.length);
+    }
+    setPhone(maskPhone(rawDigits.slice(0, 11)));
   }
 
   function handleGenerate() {
